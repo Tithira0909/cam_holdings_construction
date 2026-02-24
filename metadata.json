@@ -1,0 +1,5 @@
+{
+  "name": "CAM Holdings (PVT) LTD",
+  "description": "Premium construction and engineering firm specializing in luxury residential and commercial projects in Sri Lanka.",
+  "requestFramePermissions": ["geolocation"]
+}
