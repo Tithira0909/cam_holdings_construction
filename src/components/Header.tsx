@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import logo from '@/src/assets/cam_logo.png';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -40,12 +41,7 @@ export function Header() {
     >
       <nav className="max-w-7xl mx-auto flex items-center justify-between">
         <Link to="/" className="flex flex-col">
-          <span className="text-xl md:text-2xl font-bold tracking-tighter text-charcoal dark:text-white">
-            CAM <span className="text-gold">HOLDINGS</span>
-          </span>
-          <span className="text-[10px] uppercase tracking-[0.3em] text-gold font-medium">
-            (PVT) LTD
-          </span>
+          <img src={logo} alt="CAM Holdings Logo" className="h-12 w-auto object-contain" />
         </Link>
 
         {/* Desktop Nav */}
