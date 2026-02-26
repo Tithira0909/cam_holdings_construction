@@ -1,18 +1,51 @@
-import { useState, useMemo } from 'react';
-import { projects, Project } from '@/src/data/mockData';
+import { useState, useMemo, useEffect } from 'react';
+import { Project } from '@/src/data/mockData';
 import { Reveal } from '@/src/components/Reveal';
-import { Search, Filter, MapPin, ArrowRight, X, Calendar, User, Maximize } from 'lucide-react';
+import { Search, Filter, MapPin, ArrowRight, X, Calendar, User, Maximize, Loader } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import api from '@/src/api';
 
 const categories = ['All', 'Residential', 'Commercial', 'Renovation', 'Interior'];
 const statuses = ['All', 'Ongoing', 'Completed'];
 
+const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+
+const getImageUrl = (url: string) => {
+  if (!url) return '';
+  if (url.startsWith('http')) return url;
+  return `${API_BASE_URL}${url}`;
+};
+
 export function ProjectsPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [status, setStatus] = useState('All');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await api.get('/public/projects?limit=100');
+        const mappedProjects = response.data.data.map((p: any) => ({
+          ...p,
+          description: p.short_description || p.description, // Use short description for list
+          full_description: p.full_description || p.description,
+          image: getImageUrl(p.image),
+          category: p.category.charAt(0).toUpperCase() + p.category.slice(1), // Capitalize
+          status: p.status.charAt(0).toUpperCase() + p.status.slice(1),
+        }));
+        setProjects(mappedProjects);
+      } catch (error) {
+        console.error('Failed to fetch projects', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   const filteredProjects = useMemo(() => {
     return projects.filter(p => {
@@ -22,7 +55,7 @@ export function ProjectsPage() {
       const matchesStatus = status === 'All' || p.status === status;
       return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [search, category, status]);
+  }, [search, category, status, projects]);
 
   return (
     <div className="pt-32 pb-20 px-6 md:px-12 bg-white dark:bg-black min-h-screen">
@@ -69,6 +102,11 @@ export function ProjectsPage() {
         </div>
 
         {/* Grid */}
+        {loading ? (
+           <div className="flex justify-center py-40">
+             <Loader className="animate-spin text-gold" size={48} />
+           </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, idx) => (
@@ -121,6 +159,7 @@ export function ProjectsPage() {
             ))}
           </AnimatePresence>
         </div>
+        )}
 
         {filteredProjects.length === 0 && (
           <div className="py-40 text-center">
@@ -177,7 +216,7 @@ export function ProjectsPage() {
                     {selectedProject.title}
                   </h2>
                   <p className="text-charcoal/60 dark:text-white/50 leading-relaxed">
-                    {selectedProject.description}
+                    {(selectedProject as any).full_description || selectedProject.description}
                   </p>
                 </div>
 
